@@ -1,0 +1,735 @@
+<?php
+
+// PART I: Library Data & Recursive Display
+
+$library = [
+    "Fiction" => [
+        "Adventure" => ["Treasure Island", "The Three Musketeers"],
+        "Fantasy" => ["Eragon", "The Name of the Wind"],
+        "Mystery" => ["The Girl with the Dragon Tattoo", "Big Little Lies"]
+    ],
+    "Non-Fiction" => [
+        "History" => ["Sapiens", "Guns, Germs, and Steel"],
+        "Science" => ["Cosmos", "The Elegant Universe"],
+        "Self-Help" => ["Atomic Habits", "The Power of Habit"]
+    ]
+];
+
+function showLibrary($data, $level = 0) {
+    foreach ($data as $key => $item) {
+        $indent = str_repeat("&nbsp;&nbsp;&nbsp;&nbsp;", $level);
+        if (is_array($item)) {
+            echo "{$indent}<strong>ðŸ“ $key</strong><br>";
+            showLibrary($item, $level + 1);
+        } else {
+            echo "{$indent}ðŸ“– $item<br>";
+        }
+    }
+}
+
+
+// PART II: Hash Table for Book Details
+
+$bookInfo = [
+    "Treasure Island" => ["author"=>"Robert Louis Stevenson", "year"=>1883, "genre"=>"Adventure"],
+    "The Three Musketeers" => ["author"=>"Alexandre Dumas", "year"=>1844, "genre"=>"Adventure"],
+    "Eragon" => ["author"=>"Christopher Paolini", "year"=>2002, "genre"=>"Fantasy"],
+    "The Name of the Wind" => ["author"=>"Patrick Rothfuss", "year"=>2007, "genre"=>"Fantasy"],
+    "The Girl with the Dragon Tattoo" => ["author"=>"Stieg Larsson", "year"=>2005, "genre"=>"Mystery"],
+    "Big Little Lies" => ["author"=>"Liane Moriarty", "year"=>2014, "genre"=>"Mystery"],
+    "Sapiens" => ["author"=>"Yuval Noah Harari", "year"=>2011, "genre"=>"History"],
+    "Guns, Germs, and Steel" => ["author"=>"Jared Diamond", "year"=>1997, "genre"=>"History"],
+    "Cosmos" => ["author"=>"Carl Sagan", "year"=>1980, "genre"=>"Science"],
+    "The Elegant Universe" => ["author"=>"Brian Greene", "year"=>1999, "genre"=>"Science"],
+    "Atomic Habits" => ["author"=>"James Clear", "year"=>2018, "genre"=>"Self-Help"],
+    "The Power of Habit" => ["author"=>"Charles Duhigg", "year"=>2012, "genre"=>"Self-Help"]
+];
+
+function getBookInfo($title, $bookInfo) {
+    if (array_key_exists($title, $bookInfo)) {
+        $details = $bookInfo[$title];
+        echo "<strong>ðŸ“– $title</strong><br>";
+        echo "Author: {$details['author']}<br>";
+        echo "Year: {$details['year']}<br>";
+        echo "Genre: {$details['genre']}<br><br>";
+    } else {
+        echo "<strong>Book not found:</strong> $title<br><br>";
+    }
+}
+
+// PART III: Binary Search Tree for Titles
+
+class Node {
+    public $title;
+    public $left;
+    public $right;
+    public function __construct($title) {
+        $this->title = $title;
+        $this->left = null;
+        $this->right = null;
+    }
+}
+
+class BinarySearchTree {
+    public $root;
+    public function __construct() {
+        $this->root = null;
+    }
+    public function insert($title) {
+        $newNode = new Node($title);
+        if ($this->root === null) {
+            $this->root = $newNode;
+        } else {
+            $this->insertNode($this->root, $newNode);
+        }
+    }
+    private function insertNode($node, $newNode) {
+        if (strcasecmp($newNode->title, $node->title) < 0) {
+            if ($node->left === null) $node->left = $newNode;
+            else $this->insertNode($node->left, $newNode);
+        } else {
+            if ($node->right === null) $node->right = $newNode;
+            else $this->insertNode($node->right, $newNode);
+        }
+    }
+    public function search($title) {
+        return $this->searchNode($this->root, $title);
+    }
+    private function searchNode($node, $title) {
+        if ($node === null) return null;
+        $cmp = strcasecmp($title, $node->title);
+        if ($cmp === 0) return $node;
+        elseif ($cmp < 0) return $this->searchNode($node->left, $title);
+        else return $this->searchNode($node->right, $title);
+    }
+    public function inorderTraversal($node) {
+        if ($node !== null) {
+            $this->inorderTraversal($node->left);
+            echo "ðŸ“– " . htmlspecialchars($node->title) . "<br>";
+            $this->inorderTraversal($node->right);
+        }
+    }
+}
+
+
+echo "<h2>ðŸ“š Digital Library Organizer â€” Integrated</h2>";
+echo "<div style='font-family: Arial; font-size: 14px;'>";
+
+echo "<strong>ðŸ“‚ Library Categories:</strong><br>";
+showLibrary($library);
+echo "<br>";
+
+echo "<strong>ðŸ” Book Details Lookup:</strong><br>";
+getBookInfo("Eragon", $bookInfo);
+getBookInfo("The Elegant Universe", $bookInfo);
+getBookInfo("Unknown Book", $bookInfo);
+
+$bst = new BinarySearchTree();
+foreach (array_keys($bookInfo) as $title) {
+    $bst->insert($title);
+}
+
+echo "<strong>ðŸ“– All Book Titles Alphabetically (BST):</strong><br>";
+$bst->inorderTraversal($bst->root);
+echo "<br>";
+
+
+$searchTitle = "Cosmos";
+$result = $bst->search($searchTitle);
+if ($result !== null) {
+    echo "<strong>âœ… Book found in BST:</strong> " . htmlspecialchars($result->title) . "<br>";
+} else {
+    echo "<strong>â Œ Book not found in BST:</strong> " . htmlspecialchars($searchTitle) . "<br>";
+}
+
+echo "</div>";
+?>
+
+
+
+
+
+
+
+
+
+
+
+ðŸ“‚ Library Categories:
+ðŸ“ Fiction
+    ðŸ“ Adventure
+        ðŸ“– Treasure Island
+        ðŸ“– The Three Musketeers
+    ðŸ“ Fantasy
+        ðŸ“– Eragon
+        ðŸ“– The Name of the Wind
+    ðŸ“ Mystery
+        ðŸ“– The Girl with the Dragon Tattoo
+        ðŸ“– Big Little Lies
+ðŸ“ Non-Fiction
+    ðŸ“ History
+        ðŸ“– Sapiens
+        ðŸ“– Guns, Germs, and Steel
+    ðŸ“ Science
+        ðŸ“– Cosmos
+        ðŸ“– The Elegant Universe
+    ðŸ“ Self-Help
+        ðŸ“– Atomic Habits
+        ðŸ“– The Power of Habit
+
+
+ðŸ” Book Details Lookup:
+
+ðŸ“– Eragon
+Author: Christopher Paolini
+Year: 2002
+Genre: Fantasy
+
+ðŸ“– The Elegant Universe
+Author: Brian Greene
+Year: 1999
+Genre: Science
+
+Book not found: Unknown Book
+
+ðŸ“– All Book Titles Alphabetically (BST):
+ðŸ“– Atomic Habits
+ðŸ“– Big Little Lies
+ðŸ“– Cosmos
+ðŸ“– Eragon
+ðŸ“– Guns, Germs, and Steel
+ðŸ“– Sapiens
+ðŸ“– The Elegant Universe
+ðŸ“– The Girl with the Dragon Tattoo
+ðŸ“– The Name of the Wind
+ðŸ“– The Power of Habit
+ðŸ“– The Three Musketeers
+ðŸ“– Treasure Island
+
+On Mon, Nov 3, 2025, 18:21 Rovel John Otom <otomroveljohn@smcbi.edu.ph> wrote:
+
+---------- Forwarded message ---------
+From: Rovel John Otom <otomroveljohn@smcbi.edu.ph>
+Date: Wed, Oct 29, 2025, 7:08 PM
+Subject:
+To: Tristan Michael Francisco <franciscotristanmichael@smcbi.edu.ph>
+
+
+bst.php
+
+<?php
+class Node {
+    public $title;
+    public $left;
+    public $right;
+
+    public function __construct($title) {
+        $this->title = $title;
+        $this->left = null;
+        $this->right = null;
+    }
+}
+
+class MovieBST {
+    public $root;
+
+    public function __construct() {
+        $this->root = null;
+    }
+
+    public function insert($title) {
+        $newNode = new Node($title);
+
+        if ($this->root === null) {
+            $this->root = $newNode;
+            return;
+        }
+
+        $current = $this->root;
+        while (true) {
+            if (strcasecmp($title, $current->title) < 0) {
+                if ($current->left === null) {
+                    $current->left = $newNode;
+                    return;
+                }
+                $current = $current->left;
+            } else {
+                if ($current->right === null) {
+                    $current->right = $newNode;
+                    return;
+                }
+                $current = $current->right;
+            }
+        }
+    }
+
+    public function search($title) {
+        $current = $this->root;
+
+        while ($current !== null) {
+            $compare = strcasecmp($title, $current->title);
+            if ($compare === 0) {
+                return true;
+            } elseif ($compare < 0) {
+                $current = $current->left;
+            } else {
+                $current = $current->right;
+            }
+        }
+        return false;
+    }
+
+    public function inorder($node) {
+        if ($node !== null) {
+            $this->inorder($node->left);
+            echo $node->title . "<br>";
+            $this->inorder($node->right);
+        }
+    }
+
+    public function preorder($node) {
+        if ($node !== null) {
+            echo $node->title . "<br>";
+            $this->preorder($node->left);
+            $this->preorder($node->right);
+        }
+    }
+
+    public function postorder($node) {
+        if ($node !== null) {
+            $this->postorder($node->left);
+            $this->postorder($node->right);
+            echo $node->title . "<br>";
+        }
+    }
+
+    public function countNodes($node) {
+        if ($node === null) return 0;
+        return 1 + $this->countNodes($node->left) + $this->countNodes($node->right);
+    }
+}
+
+// Create the BST and insert movie titles
+$movies = new MovieBST();
+$movies->insert("Inception");
+$movies->insert("Avatar");
+$movies->insert("Titanic");
+$movies->insert("The Dark Knight");
+$movies->insert("Interstellar");
+$movies->insert("Gladiator");
+$movies->insert("Coco");
+
+// Display results
+echo "<div style='font-family: Arial, sans-serif; padding: 20px;'>";
+
+echo "<h3>🎥 Inorder Traversal (Alphabetical):</h3>";
+echo "<div style='background: white; padding: 15px; border-radius: 8px;'>";
+$movies->inorder($movies->root);
+echo "</div>";
+
+echo "<h3>🎞 Preorder Traversal:</h3>";
+echo "<div style='background: white; padding: 15px; border-radius: 8px;'>";
+$movies->preorder($movies->root);
+echo "</div>";
+
+echo "<h3>📽 Postorder Traversal:</h3>";
+echo "<div style='background: white; padding: 15px; border-radius: 8px;'>";
+$movies->postorder($movies->root);
+echo "</div>";
+
+echo "<h3>🔍 Search Results:</h3>";
+echo "<div style='background: white; padding: 15px; border-radius: 8px;'>";
+echo "Searching for 'Inception': " . ($movies->search("Inception") ? "Found!" : "Not Found") . "<br>";
+echo "Searching for 'Frozen': " . ($movies->search("Frozen") ? "Found!" : "Not Found") . "<br>";
+echo "Searching for 'Coco': " . ($movies->search("Coco") ? "Found!" : "Not Found");
+echo "</div>";
+
+echo "<h3>🎬 Total Movies in Tree:</h3>";
+echo "<div style='background: white; padding: 15px; border-radius: 8px;'>";
+echo $movies->countNodes($movies->root) . " movies total.";
+echo "</div>";
+
+echo "</div>";
+?>
+
+
+
+readme.md
+
+<?php
+// ===============================================
+// php-foundations-datastructures--Otom-Rovel-John
+// ===============================================
+
+// ===============================================
+// 1. RECURSIVE GENRE DISPLAY
+// ===============================================
+$movies = [
+    "Action" => [
+        "Superhero" => ["Iron Man", "Spider-Man: No Way Home"],
+        "Adventure" => ["Jurassic Park", "Pirates of the Caribbean"]
+    ],
+    "Drama" => [
+        "Crime" => ["The Godfather", "The Irishman"],
+        "Romance" => ["Titanic", "The Notebook"]
+    ]
+];
+
+function displayGenres($genres, $depth = 0) {
+    foreach ($genres as $key => $value) {
+        echo str_repeat("....", $depth) . "$key\n";
+        if (is_array($value)) {
+            displayGenres($value, $depth + 1);
+        } else {
+            echo str_repeat("....", $depth + 1) . "$value\n";
+        }
+    }
+}
+
+echo "=== RECURSIVE GENRE DISPLAY ===\n";
+displayGenres($movies);
+echo "\n\n";
+
+// ===============================================
+// 2. HASH TABLE DATA RETRIEVAL
+// ===============================================
+$movieDatabase = [
+    "Iron Man" => [
+        "Director" => "Jon Favreau",
+        "Released" => 2008,
+        "Genre" => "Superhero Action"
+    ],
+    "The Godfather" => [
+        "Director" => "Francis Ford Coppola",
+        "Released" => 1972,
+        "Genre" => "Crime Drama"
+    ],
+    "Titanic" => [
+        "Director" => "James Cameron",
+        "Released" => 1997,
+        "Genre" => "Romantic Drama"
+    ]
+];
+
+function getMovieDetails($title, $database) {
+    echo "=== MOVIE DETAILS ===\n";
+    if (isset($database[$title])) {
+        $data = $database[$title];
+        echo "Title: $title\n";
+        echo "• Director: " . $data['Director'] . "\n";
+        echo "• Released: " . $data['Released'] . "\n";
+        echo "• Genre: " . $data['Genre'] . "\n\n";
+    } else {
+        echo "Title: $title\n• STATUS: Not found in database\n\n";
+    }
+}
+
+getMovieDetails("The Godfather", $movieDatabase);
+getMovieDetails("Iron Man", $movieDatabase);
+getMovieDetails("Unknown Movie", $movieDatabase);
+
+// ===============================================
+// 3. BINARY SEARCH TREE OPERATIONS
+// ===============================================
+class Node {
+    public $data;
+    public $left;
+    public $right;
+
+    public function __construct($data) {
+        $this->data = $data;
+        $this->left = null;
+        $this->right = null;
+    }
+}
+
+class BinarySearchTree {
+    public $root;
+
+    public function __construct() {
+        $this->root = null;
+    }
+
+    public function insert($data) {
+        $this->root = $this->insertRec($this->root, $data);
+    }
+
+    private function insertRec($node, $data) {
+        if ($node == null) return new Node($data);
+        if (strcasecmp($data, $node->data) < 0)
+            $node->left = $this->insertRec($node->left, $data);
+        else
+            $node->right = $this->insertRec($node->right, $data);
+        return $node;
+    }
+
+    public function inorderTraversal($node) {
+        if ($node != null) {
+            $this->inorderTraversal($node->left);
+            echo $node->data . "\n";
+            $this->inorderTraversal($node->right);
+        }
+    }
+
+    public function search($node, $data) {
+        if ($node == null) return false;
+        if (strcasecmp($data, $node->data) == 0) return true;
+        if (strcasecmp($data, $node->data) < 0)
+            return $this->search($node->left, $data);
+        else
+            return $this->search($node->right, $data);
+    }
+}
+
+// Create BST and insert movies
+$bst = new BinarySearchTree();
+$movieTitles = [
+    "Iron Man", "Jurassic Park", "Pirates of the Caribbean",
+    "Spider-Man: No Way Home", "The Godfather", "The Irishman",
+    "The Notebook", "Titanic"
+];
+
+foreach ($movieTitles as $title) {
+    $bst->insert($title);
+}
+
+echo "=== ALPHABETICAL MOVIE INDEX ===\n";
+$bst->inorderTraversal($bst->root);
+echo "\n";
+
+echo "=== QUERY RESULTS ===\n";
+$queries = ["Titanic", "Avatar", "The Godfather"];
+foreach ($queries as $query) {
+    $found = $bst->search($bst->root, $query);
+    echo "Search(\"$query\"): " . ($found ? "✓ FOUND" : "✗ NOT FOUND") . "\n";
+}
+?>
+
+main.php
+<?php
+// ===============================================
+// php-foundations-datastructures--Otom-Rovel-John
+// Car Showroom System
+// ===============================================
+
+class Node {
+    public $data;
+    public $left;
+    public $right;
+    public function __construct($data) {
+        $this->data = $data;
+        $this->left = null;
+        $this->right = null;
+    }
+}
+
+class BinarySearchTree {
+    public $root;
+    
+    public function __construct() {
+        $this->root = null;
+    }
+    
+    public function insert($data) {
+        $newNode = new Node($data);
+        if ($this->root === null) {
+            $this->root = $newNode;
+            return;
+        }
+        $current = $this->root;
+        while (true) {
+            if (strcasecmp($data, $current->data) < 0) {
+                if ($current->left === null) {
+                    $current->left = $newNode;
+                    return;
+                }
+                $current = $current->left;
+            } else {
+                if ($current->right === null) {
+                    $current->right = $newNode;
+                    return;
+                }
+                $current = $current->right;
+            }
+        }
+    }
+
+    public function search($data) {
+        $current = $this->root;
+        while ($current !== null) {
+            $compare = strcasecmp($data, $current->data);
+            if ($compare === 0) return true;
+            $current = ($compare < 0) ? $current->left : $current->right;
+        }
+        return false;
+    }
+
+    public function inorderTraversal($node) {
+        if ($node !== null) {
+            $this->inorderTraversal($node->left);
+            echo "🚗 " . $node->data . "<br>";
+            $this->inorderTraversal($node->right);
+        }
+    }
+}
+
+// ===============================================
+// RECURSIVE CATEGORY DISPLAY
+// ===============================================
+$carShowroom = [
+    "Luxury" => [
+        "Sedan" => ["Mercedes-Benz S-Class", "BMW 7 Series", "Audi A8"],
+        "SUV" => ["Range Rover Vogue", "Porsche Cayenne", "Lexus LX570"]
+    ],
+    "Sports" => [
+        "Coupe" => ["Ferrari 488 GTB", "Lamborghini Huracan", "McLaren 720S"],
+        "Supercar" => ["Bugatti Chiron", "Koenigsegg Agera RS", "Pagani Huayra"]
+    ],
+    "Electric" => [
+        "Sedan" => ["Tesla Model S", "Lucid Air", "Porsche Taycan"],
+        "SUV" => ["Tesla Model X", "BMW iX", "Audi Q8 e-tron"]
+    ]
+];
+
+function displayShowroom($cars, $indent = 0) {
+    $space = str_repeat("&nbsp;&nbsp;&nbsp;&nbsp;", $indent);
+    foreach ($cars as $category => $value) {
+        if (is_array($value)) {
+            echo $space . "🏷️ <strong>$category</strong><br>";
+            displayShowroom($value, $indent + 1);
+        } else {
+            echo $space . "🚘 <em>$value</em><br>";
+        }
+    }
+}
+
+// ===============================================
+// HASH TABLE (CAR DETAILS)
+// ===============================================
+$carDetails = [
+    "Tesla Model S" => ["manufacturer" => "Tesla", "year" => 2023, "type" => "Electric Sedan"],
+    "Ferrari 488 GTB" => ["manufacturer" => "Ferrari", "year" => 2020, "type" => "Sports Coupe"],
+    "BMW 7 Series" => ["manufacturer" => "BMW", "year" => 2022, "type" => "Luxury Sedan"],
+    "Bugatti Chiron" => ["manufacturer" => "Bugatti", "year" => 2019, "type" => "Supercar"],
+    "Porsche Taycan" => ["manufacturer" => "Porsche", "year" => 2023, "type" => "Electric Sedan"],
+    "Audi Q8 e-tron" => ["manufacturer" => "Audi", "year" => 2024, "type" => "Electric SUV"]
+];
+
+function getCarDetails($model, $details) {
+    if (isset($details[$model])) {
+        $car = $details[$model];
+        return "
+        <div style='background:#fff; padding:15px; border-radius:10px; margin:10px 0; border-left:4px solid #27ae60;'>
+            <h3 style='margin-top:0;'>🚗 $model</h3>
+            <p><strong>Manufacturer:</strong> {$car['manufacturer']}</p>
+            <p><strong>Year:</strong> {$car['year']}</p>
+            <p><strong>Type:</strong> {$car['type']}</p>
+        </div>";
+    } else {
+        return "
+        <div style='background:#ffeaa7; padding:15px; border-radius:10px; margin:10px 0; border-left:4px solid #fdcb6e;'>
+            <p><strong>❌ Car not found:</strong> \"$model\"</p>
+        </div>";
+    }
+}
+
+// ===============================================
+// BUILD BST WITH CAR MODELS
+// ===============================================
+$bst = new BinarySearchTree();
+foreach ($carDetails as $model => $info) {
+    $bst->insert($model);
+}
+
+// ===============================================
+// PAGE OUTPUT
+// ===============================================
+echo "<div style='font-family: Arial; background:#f4f6f7; padding:20px; border-radius:10px; max-width:900px; margin:20px auto;'>";
+
+echo "<h2 style='text-align:center; color:#2c3e50;'>🚙 Car Showroom Management System</h2>";
+
+echo "<div style='background:white; padding:20px; border-radius:10px; margin:15px 0;'>";
+echo "<h3>Showroom Categories (Recursive Display):</h3>";
+displayShowroom($carShowroom);
+echo "</div>";
+
+echo "<div style='background:white; padding:20px; border-radius:10px; margin:15px 0;'>";
+echo "<h3>Car Details (Hash Table Lookup):</h3>";
+echo getCarDetails("Tesla Model S", $carDetails);
+echo getCarDetails("Ferrari 488 GTB", $carDetails);
+echo getCarDetails("Unknown Car", $carDetails);
+echo "</div>";
+
+echo "<div style='background:white; padding:20px; border-radius:10px; margin:15px 0;'>";
+echo "<h3>Alphabetical Car List (BST Traversal):</h3>";
+$bst->inorderTraversal($bst->root);
+echo "</div>";
+
+echo "<div style='background:white; padding:20px; border-radius:10px; margin:15px 0;'>";
+echo "<h3>Search Results (BST Search):</h3>";
+echo "Search for \"Ferrari 488 GTB\": " . ($bst->search("Ferrari 488 GTB") ? "✅ Found" : "❌ Not Found") . "<br>";
+echo "Search for \"Toyota Supra\": " . ($bst->search("Toyota Supra") ? "✅ Found" : "❌ Not Found") . "<br>";
+echo "Search for \"Porsche Taycan\": " . ($bst->search("Porsche Taycan") ? "✅ Found" : "❌ Not Found") . "<br>";
+echo "</div>";
+
+echo "</div>";
+?>
+
+
+
+recursion.php
+
+<?php
+$library = [
+    "Fiction" => [
+        "Science Fiction" => ["Dune", "Neuromancer", "Foundation"],
+        "Fantasy" => ["The Name of the Wind", "Mistborn", "The Way of Kings"],
+        "Mystery" => ["The Girl with the Dragon Tattoo", "Gone Girl", "The Silent Patient"]
+    ],
+    "Non-Fiction" => [
+        "Biography" => ["Steve Jobs", "Becoming", "Educated"],
+        "Science" => ["A Brief History of Time", "The Selfish Gene", "Sapiens"],
+        "History" => ["The Guns of August", "1776", "The Wright Brothers"]
+    ],
+    "Children's" => [
+        "Picture Books" => ["The Very Hungry Caterpillar", "Where the Wild Things Are", "Goodnight Moon"],
+        "Chapter Books" => ["Charlotte's Web", "Harry Potter", "The Lightning Thief"]
+    ]
+];
+
+function displayLibrary($library, $indent = 0) {
+    $spaces = str_repeat("&nbsp;&nbsp;&nbsp;&nbsp;", $indent);
+    
+    foreach ($library as $category => $contents) {
+        if (is_array($contents)) {
+            echo $spaces . "📁 <strong>" . $category . "</strong><br>";
+            displayLibrary($contents, $indent + 1);
+        } else {
+            echo $spaces . "📖 <em>" . $contents . "</em><br>";
+        }
+    }
+}
+
+echo "<div style='font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; background-color: #f5f5f5; border-radius: 10px; max-width: 600px; margin: 20px auto;'>";
+echo "<h2 style='color: #2c3e50; text-align: center;'>📚 Library Catalog</h2>";
+echo "<div style='background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);'>";
+displayLibrary($library);
+echo "</div>";
+echo "</div>";
+?>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
